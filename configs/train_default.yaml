@@ -1,0 +1,155 @@
+# Train config for PPO on MetaDrive racing.
+# Notes:
+# - "对应 PPO 公式" 是指这个参数主要影响 PPO 哪一部分；有些只是训练/环境调度，不直接出现在公式里。
+# - PPO 常见目标可写成:
+#   L = E[min(r_t(theta) * A_t, clip(r_t(theta), 1-eps, 1+eps) * A_t)]
+#       - c1 * value_loss + c2 * entropy_bonus
+
+# ===== Training schedule / environment =====
+# total_timesteps: 总环境交互步数；决定训练跑多久。对应 PPO 外层总采样预算，不是单次公式项。
+# num_train_envs: 并行训练环境数；一次 rollout 的总样本量约为 num_train_envs * n_steps。对应采样批大小，不直接是 PPO loss 公式项。
+# num_eval_envs: 并行评估环境数；只影响 EvalCallback 的评估速度，不进入 PPO 公式。
+# num_agents: 每场比赛的总车辆数（包含 ego 和对手）；影响环境难度，不直接进入 PPO 公式。
+# map: 固定训练地图；与 train_maps 互斥。null 时若 train_maps 也为空，则默认使用 circuit。
+# train_maps: 训练地图列表；每个 episode 从列表中均匀随机抽取一张地图。支持 YAML 列表，例如: [circuit, hairpin]；与 map 互斥。
+# opponent_policy: 训练时对手策略；影响采样分布 p(s, a)，不直接进入 PPO 公式。与 opponent_agent_dir / opponent_mix 互斥。
+# opponent_agent_dir: 固定外部 agent 目录作为训练对手；与 opponent_policy / opponent_mix 互斥。例子: agents/baseline_agent
+# opponent_mix: 训练时按 episode 随机抽样对手；与 opponent_policy / opponent_agent_dir 互斥。支持内置策略和已有导出 agent 混合。
+# eval_opponent_mix: 内部 eval 使用的对手 mix；null 时复用 opponent_mix。
+# opponent_mix / eval_opponent_mix 示例:
+#   - type: policy
+#     name: still
+#     label: still
+#     weight: 0.20
+#   - type: policy
+#     name: aggressive
+#     label: aggressive
+#     weight: 0.20
+#   - type: agent
+#     path: agents/baseline_agent
+#     label: baseline
+#     weight: 0.60
+# save_dir, log_dir: 输出目录基路径；如果 run_name 不为 null，会自动变成 save_dir/run_name 和 log_dir/run_name。不进入 PPO 公式。
+# run_name: 运行子目录名。auto: 自动用时间戳，避免覆盖上一次训练。null: 不追加子目录，直接写到 save_dir / log_dir。
+# resume_from: 从已有 SB3 checkpoint 继续训练；null 表示从头开始。支持传 best_model.zip、中间 checkpoint，或不带 .zip 的 final 路径。resume 时 total_timesteps 表示“追加训练多少步”，适合 still -> aggressive 微调。
+# save_freq, eval_freq: 周期性保存 / 评估频率；训练调度参数，不进入 PPO 公式。
+# seed: 随机种子；影响复现，不进入 PPO 公式。
+total_timesteps: 1000000
+num_train_envs: 10
+num_eval_envs: 6
+num_agents: 2
+map: circuit
+train_maps: null
+opponent_policy: null
+opponent_agent_dir: agents/baseline_agent
+opponent_mix: null
+eval_opponent_mix: null
+save_dir: checkpoints
+log_dir: logs
+run_name: auto
+resume_from: checkpoints/20260313_194633/best/best_model.zip
+save_freq: 9000000
+eval_freq: 50000
+raw_eval_freq: 0
+raw_eval_num_episodes: 20
+raw_eval_baseline_agent_dir: agents/baseline_agent
+raw_eval_challenger_agent_dirs:
+  - agents/agent_000000000_20260312_192944_final
+  - agents/agent_000000000_20260313_002642_final
+  - agents/agent_000000000_20260312_230839_final
+seed: 0
+
+# ===== PPO optimization =====
+# lr: 学习率 alpha；用于 optimizer 更新 theta / phi。
+#   固定值: 3e-4
+#   线性衰减: linear_3e-4 (从 3e-4 衰减到 10% 即 3e-5)
+#   自定义下界: linear_3e-4_0.05 (从 3e-4 衰减到 5% 即 1.5e-5)
+# n_steps: 每个环境每轮 rollout 采样步数。rollout buffer 总大小约为 n_steps * num_train_envs。
+# batch_size: PPO 更新时的 mini-batch 大小；影响每次梯度估计。
+# n_epochs: 每轮 rollout 数据重复训练多少遍；对应 PPO update 阶段的 epoch 数。
+# clip_range: PPO clipping 系数 epsilon；对应 clip(r_t(theta), 1-eps, 1+eps) 里的 eps。
+# ent_coef: 熵奖励系数 c2；对应损失里的 entropy_bonus 权重，用于鼓励探索。
+# gamma: 折扣因子 gamma；对应 return / GAE 里的 gamma。
+# gae_lambda: GAE 的 lambda；对应 advantage A_t 的 GAE(lambda) 估计。
+# vf_coef: value loss 系数 c1；对应 PPO 总损失里 value_loss 的权重。
+# max_grad_norm: 梯度裁剪阈值；对应 optimizer.step() 前的 ||g||_2 clipping。
+
+lr: 1e-4
+n_steps: 4096
+batch_size: 4096
+n_epochs: 8
+clip_range: 0.2
+ent_coef: 0.01
+gamma: 0.995
+gae_lambda: 0.97
+vf_coef: 0.5
+max_grad_norm: 0.6
+
+# ===== Reward shaping =====
+# enable_win_race_bonus: 对战奖励开关；先到终点且对手未到时，给一次性 bonus。
+# win_race_bonus: 对战奖励强度；先到终点 bonus 数值。
+# enable_lead_gap_bonus: 对战奖励开关；仅奖励相对最强对手 lead gap 的正向增加，不做惩罚。
+# lead_gap_progress_bonus_scale: lead gap 正向奖励缩放系数。
+enable_win_race_bonus: true
+win_race_bonus: 3.0
+enable_lead_gap_bonus: true
+lead_gap_progress_bonus_scale: 4.0
+
+# ===== Runtime / architecture =====
+# device: 训练设备；不进入 PPO 公式。
+# policy_arch: 策略网络族。mlp: 标准 MLP。layernorm_mlp: 每层 Linear 后加 LayerNorm，再接激活。注意: 切换到 layernorm_mlp 时，不能继续 resume 普通 mlp checkpoint。
+device: auto
+policy_arch: layernorm_mlp
+
+# ===== Policy network (passed to SB3 policy_kwargs) =====
+# 整块可设为 null，表示使用 train.py 里的默认 policy_kwargs。
+# activation_fn: 激活函数 phi(.)；影响 pi_theta / V_phi 的网络表达，但不直接是 PPO 公式项。
+# ortho_init: 是否用 orthogonal init；初始化策略，不直接进入 PPO 公式。
+# features_extractor_class: 特征提取器类；当前向量输入常用 FlattenExtractor。不直接进入 PPO 公式，但决定 observation -> feature 的映射。
+# features_extractor_kwargs: 传给特征提取器的额外参数；null 表示默认值。
+# share_features_extractor: policy/value 是否共享特征提取器。影响 pi_theta 和 V_phi 是否共享前部参数，但不直接是 PPO 损失项。
+# normalize_images: 图像输入时是否归一化；当前向量观测下基本无影响。
+# optimizer_class: 优化器；用于最小化 PPO 总损失 L。支持: Adam, AdamW, RMSprop, SGD
+# optimizer_kwargs: 传给优化器的额外参数；null 表示默认值。例子: {weight_decay: 0.0001, eps: 0.00001}
+# layer_norm_eps: 仅在 policy_arch=layernorm_mlp 时生效。
+# net_arch: 网络结构。pi 对应策略网络 pi_theta；vf 对应价值网络 V_phi。
+policy_kwargs:
+  activation_fn: ReLU
+  ortho_init: true
+  features_extractor_class: FlattenExtractor
+  features_extractor_kwargs: null
+  share_features_extractor: true
+  normalize_images: false
+  optimizer_class: Adam
+  optimizer_kwargs: null
+  layer_norm_eps: 1.0e-5
+  net_arch:
+    pi: [256,256,256]
+    vf: [256,256]
+
+
+# python train.py --config configs/train_default.yaml
+# python train.py --config configs/train_default.yaml --opponent-mix null --opponent-policy still --total-timesteps 200000
+# python train.py --config configs/train_default.yaml --resume-from checkpoints/<still_run>/best/best_model.zip --opponent-mix null --opponent-policy aggressive --total-timesteps 500000
+# python train.py --config configs/train_default.yaml --map hairpin
+# python train.py --config configs/train_default.yaml --train-maps circuit,hairpin
+# python train.py --config configs/train_default.yaml --opponent-agent-dir agents/baseline_agent --opponent-policy null
+# python train.py --config configs/train_default.yaml --opponent-mix "[{type: policy, name: still, weight: 0.5}, {type: agent, path: agents/baseline_agent, weight: 0.5}]"
+# python train.py --config configs/train_default.yaml --device cpu --total-timesteps 100000
+# python train.py --config configs/train_default.yaml --total-timesteps 5000 --num-train-envs 1 --num-eval-envs 1
+# python eval_local.py --agent-dirs agents/agent_000000000 agents/baseline_agent --mode versus --num-episodes 5
+# python eval_local.py --agent-dirs agents/agent_000000000 agents/baseline_agent --mode versus --num-episodes 5 --render
+# python eval_local.py --agent-dirs agents/agent_000000000_20260312_131628 still --mode single --num-episodes 50
+
+# python scripts/run_eval_and_record.py --agent-dirs agents/agent_000000000_20260312_021822_best_snapshot --mode single --opponent-policy still --num-agents 2 --num-episodes 50 --map circuit --csv-path output/eval/mlp_result.csv --log-dir output/eval/logs --label 021822_best_snapshot_single_still_circuit
+# python scripts/run_eval_and_record.py --agent-dirs agents/agent_000000000_20260312_021822_best_snapshot --mode single --opponent-policy still --num-agents 2 --num-episodes 50 --map hairpin --csv-path output/eval/mlp_result.csv --log-dir output/eval/logs --label 021822_best_snapshot_single_still_hairpin
+# python scripts/run_eval_and_record.py --agent-dirs agents/agent_000000000_20260312_021822_best_snapshot agents/baseline_agent --mode versus --num-episodes 50 --map circuit --csv-path output/eval/mlp_result.csv --log-dir output/eval/logs --label 021822_best_snapshot_vs_baseline_circuit
+# python scripts/run_eval_and_record.py --agent-dirs agents/agent_000000000_20260312_021822_best_snapshot agents/baseline_agent --mode versus --num-episodes 50 --map hairpin --csv-path output/eval/mlp_result.csv --log-dir output/eval/logs --label 021822_best_snapshot_vs_baseline_hairpin
+
+
+# Eval batch config -- 标准 4 项评测
+#
+# 用法:
+#   python scripts/run_eval_batch.py --config configs/eval_default.yaml --agent agents/agent_xxx
+#   python scripts/run_eval_batch.py --config configs/eval_default.yaml --agent agents/agent_xxx --num-episodes 20
+#   python scripts/run_eval_batch.py --config configs/eval_default.yaml --agent agents/agent_xxx --label my_experiment

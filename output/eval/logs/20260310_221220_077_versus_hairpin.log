@@ -1,0 +1,66 @@
+Racing 2 agents on 'hairpin':
+  agent0 <- agents/agent_000000000_20260310_214048
+  agent1 <- agents/baseline_agent
+[38;20m[INFO] Environment: MultiAgentRacingEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 3000[0m
+[33;20m[WARNING] When reaching max steps, both 'terminate' and 'truncate will be True.Generally, only the `truncate` should be `True`. (base_env.py:395)[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: CocoaGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 0, Num Scenarios : 1[0m
+  Ep 0: winner=agent0 | agent0: route=99.47%, speed=58.9 km/h (arrived@step 669) | agent1: route=99.48%, speed=58.4 km/h (arrived@step 679)
+  Ep 1: winner=agent1 | agent0: route=36.00%, speed=47.8 km/h | agent1: route=99.37%, speed=57.6 km/h (arrived@step 687)
+  Ep 2: winner=agent1 | agent0: route=99.51%, speed=60.8 km/h (arrived@step 653) | agent1: route=99.38%, speed=67.1 km/h (arrived@step 593)
+  Ep 3: winner=agent0 | agent0: route=99.39%, speed=53.8 km/h (arrived@step 736) | agent1: route=10.45%, speed=35.3 km/h
+  Ep 4: winner=agent0 | agent0: route=99.33%, speed=60.1 km/h (arrived@step 659) | agent1: route=81.71%, speed=54.2 km/h
+  Ep 5: winner=agent0 | agent0: route=99.50%, speed=56.2 km/h (arrived@step 706) | agent1: route=59.33%, speed=50.7 km/h
+  Ep 6: winner=agent0 | agent0: route=99.45%, speed=56.2 km/h (arrived@step 703) | agent1: route=35.89%, speed=43.6 km/h
+  Ep 7: winner=agent0 | agent0: route=99.43%, speed=52.4 km/h (arrived@step 757) | agent1: route=36.02%, speed=43.6 km/h
+  Ep 8: winner=none | agent0: route=22.04%, speed=7.9 km/h | agent1: route=18.64%, speed=9.6 km/h
+  Ep 9: winner=agent0 | agent0: route=99.37%, speed=57.7 km/h (arrived@step 684) | agent1: route=10.52%, speed=33.7 km/h
+  Ep 10: winner=agent0 | agent0: route=99.46%, speed=59.0 km/h (arrived@step 673) | agent1: route=81.68%, speed=55.4 km/h
+  Ep 11: winner=agent0 | agent0: route=99.38%, speed=59.5 km/h (arrived@step 666) | agent1: route=14.39%, speed=22.6 km/h
+  Ep 12: winner=agent1 | agent0: route=99.48%, speed=58.4 km/h (arrived@step 678) | agent1: route=99.38%, speed=65.1 km/h (arrived@step 612)
+  Ep 13: winner=agent0 | agent0: route=99.39%, speed=56.9 km/h (arrived@step 694) | agent1: route=64.58%, speed=16.2 km/h
+  Ep 14: winner=none | agent0: route=44.99%, speed=6.1 km/h | agent1: route=45.27%, speed=5.9 km/h
+  Ep 15: winner=agent0 | agent0: route=99.37%, speed=52.4 km/h (arrived@step 756) | agent1: route=10.44%, speed=35.8 km/h
+  Ep 16: winner=agent1 | agent0: route=99.46%, speed=57.8 km/h (arrived@step 684) | agent1: route=99.37%, speed=64.4 km/h (arrived@step 617)
+  Ep 17: winner=agent0 | agent0: route=99.51%, speed=62.7 km/h (arrived@step 632) | agent1: route=99.49%, speed=60.1 km/h (arrived@step 661)
+  Ep 18: winner=none | agent0: route=35.93%, speed=46.0 km/h | agent1: route=82.25%, speed=50.2 km/h
+  Ep 19: winner=agent0 | agent0: route=99.41%, speed=60.5 km/h (arrived@step 657) | agent1: route=16.69%, speed=25.6 km/h
+  Ep 20: winner=agent0 | agent0: route=99.35%, speed=54.0 km/h (arrived@step 734) | agent1: route=59.40%, speed=51.2 km/h
+  Ep 21: winner=none | agent0: route=10.57%, speed=15.5 km/h | agent1: route=15.45%, speed=7.7 km/h
+  Ep 22: winner=agent0 | agent0: route=99.42%, speed=43.2 km/h (arrived@step 922) | agent1: route=10.54%, speed=20.8 km/h
+  Ep 23: winner=agent1 | agent0: route=99.53%, speed=59.0 km/h (arrived@step 672) | agent1: route=99.38%, speed=65.8 km/h (arrived@step 607)
+  Ep 24: winner=agent1 | agent0: route=99.50%, speed=56.6 km/h (arrived@step 699) | agent1: route=99.36%, speed=65.3 km/h (arrived@step 610)
+  Ep 25: winner=agent1 | agent0: route=59.24%, speed=51.3 km/h | agent1: route=99.43%, speed=60.3 km/h (arrived@step 658)
+  Ep 26: winner=none | agent0: route=10.40%, speed=38.3 km/h | agent1: route=59.29%, speed=53.2 km/h
+  Ep 27: winner=agent1 | agent0: route=99.45%, speed=57.3 km/h (arrived@step 693) | agent1: route=99.41%, speed=63.3 km/h (arrived@step 626)
+  Ep 28: winner=none | agent0: route=41.94%, speed=5.4 km/h | agent1: route=41.64%, speed=5.7 km/h
+  Ep 29: winner=agent0 | agent0: route=99.42%, speed=33.7 km/h (arrived@step 1173) | agent1: route=10.52%, speed=14.3 km/h
+  Ep 30: winner=agent1 | agent0: route=99.48%, speed=57.2 km/h (arrived@step 691) | agent1: route=99.37%, speed=60.7 km/h (arrived@step 652)
+  Ep 31: winner=agent0 | agent0: route=99.36%, speed=62.7 km/h (arrived@step 630) | agent1: route=83.37%, speed=47.8 km/h
+  Ep 32: winner=agent0 | agent0: route=99.36%, speed=61.4 km/h (arrived@step 645) | agent1: route=81.69%, speed=50.1 km/h
+  Ep 33: winner=agent1 | agent0: route=99.53%, speed=61.6 km/h (arrived@step 644) | agent1: route=99.48%, speed=64.1 km/h (arrived@step 619)
+  Ep 34: winner=agent0 | agent0: route=99.45%, speed=61.7 km/h (arrived@step 643) | agent1: route=39.03%, speed=14.7 km/h
+  Ep 35: winner=agent1 | agent0: route=37.78%, speed=36.4 km/h | agent1: route=99.35%, speed=59.1 km/h (arrived@step 667)
+  Ep 36: winner=agent0 | agent0: route=99.37%, speed=59.7 km/h (arrived@step 661) | agent1: route=14.35%, speed=13.1 km/h
+  Ep 37: winner=agent1 | agent0: route=99.52%, speed=53.5 km/h (arrived@step 742) | agent1: route=99.41%, speed=58.5 km/h (arrived@step 679)
+  Ep 38: winner=agent1 | agent0: route=59.39%, speed=53.3 km/h | agent1: route=99.41%, speed=57.5 km/h (arrived@step 690)
+  Ep 39: winner=agent0 | agent0: route=99.40%, speed=60.5 km/h (arrived@step 657) | agent1: route=10.51%, speed=30.8 km/h
+  Ep 40: winner=agent1 | agent0: route=99.37%, speed=56.0 km/h (arrived@step 708) | agent1: route=99.47%, speed=62.9 km/h (arrived@step 630)
+  Ep 41: winner=agent0 | agent0: route=99.51%, speed=61.4 km/h (arrived@step 646) | agent1: route=38.70%, speed=18.0 km/h
+  Ep 42: winner=none | agent0: route=19.52%, speed=2.7 km/h | agent1: route=19.81%, speed=2.4 km/h
+  Ep 43: winner=none | agent0: route=10.46%, speed=12.3 km/h | agent1: route=36.30%, speed=16.6 km/h
+  Ep 44: winner=agent0 | agent0: route=99.37%, speed=50.5 km/h (arrived@step 782) | agent1: route=59.35%, speed=49.6 km/h
+  Ep 45: winner=agent0 | agent0: route=99.46%, speed=59.3 km/h (arrived@step 669) | agent1: route=13.96%, speed=3.4 km/h
+  Ep 46: winner=agent1 | agent0: route=99.37%, speed=57.3 km/h (arrived@step 688) | agent1: route=99.44%, speed=64.7 km/h (arrived@step 616)
+  Ep 47: winner=agent0 | agent0: route=99.46%, speed=54.6 km/h (arrived@step 723) | agent1: route=10.51%, speed=34.2 km/h
+  Ep 48: winner=none | agent0: route=35.98%, speed=40.0 km/h | agent1: route=59.38%, speed=44.3 km/h
+  Ep 49: winner=none | agent0: route=38.04%, speed=34.4 km/h | agent1: route=88.17%, speed=23.2 km/h
+
+--- Race Results (50 episodes) ---
+  #1 agent0 (agent_000000000_20260310_214048): wins=25, losses=25, avg_reward=-935.64, avg_route=80.84%, avg_speed=48.8 km/h, arrive=36/50
+  #2 agent1 (baseline_agent): wins=15, losses=35, avg_reward=-1287.78, avg_route=60.20%, avg_speed=40.8 km/h, arrive=17/50

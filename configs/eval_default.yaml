@@ -1,0 +1,61 @@
+# Eval batch config -- 标准 4 项评测
+#
+# 用法:
+#   python scripts/run_eval_batch.py --config configs/eval_default.yaml --agent agents/agent_xxx
+#   python scripts/run_eval_batch.py --config configs/eval_default.yaml --agent agents/agent_xxx --num-episodes 20
+#   python scripts/run_eval_batch.py --config configs/eval_default.yaml --agent agents/agent_xxx --label my_experiment
+#
+# ===== CLI 参数 =====
+# --config       (必填) 本 YAML 文件路径
+# --agent        (必填) 要评测的 agent 目录，如 agents/agent_000000000_xxx
+# --baseline     覆盖 versus 模式的对手 agent 目录；默认取 defaults.baseline
+# --num-episodes 覆盖每项评测的 episode 数；默认取 defaults.num_episodes
+# --label        CSV 行标签前缀；默认取 agent 目录名
+# --csv-path     覆盖 CSV 输出路径；默认取 defaults.csv_path
+# --log-dir      覆盖日志目录；默认取 defaults.log_dir
+# --seed         覆盖随机种子；默认取 defaults.seed
+#
+# ===== YAML 结构 =====
+# defaults:
+#   num_episodes:    每项评测的默认 episode 数
+#   seed:            默认随机种子
+#   baseline:        versus 模式的默认对手 agent 目录
+#   opponent_policy: single 模式的默认对手策略 (still / aggressive / random)
+#   num_agents:      single 模式的默认车辆数 (含 ego)
+#   csv_path:        CSV 输出路径
+#   log_dir:         原始日志目录
+#
+# jobs: 评测任务列表，每项支持:
+#   mode:            single 或 versus (必填)
+#   map:             地图名 circuit / hairpin (必填)
+#   label:           该项的标签后缀 (可选，默认 mode_map)
+#   num_episodes:    覆盖该项的 episode 数 (可选)
+#   opponent_policy: 覆盖该项的 single 对手策略 (可选)
+#   num_agents:      覆盖该项的车辆数 (可选)
+#   baseline:        覆盖该项的 versus 对手 (可选)
+
+defaults:
+  num_episodes: 50
+  seed: 0
+  baseline: agents/baseline_agent
+  opponent_policy: still
+  num_agents: 2
+  csv_path: output/eval/mlp_result.csv
+  log_dir: output/eval/logs
+
+jobs:
+  - mode: single
+    map: circuit
+    label: single_still_circuit
+
+  - mode: single
+    map: hairpin
+    label: single_still_hairpin
+
+  - mode: versus
+    map: circuit
+    label: vs_baseline_circuit
+
+  - mode: versus
+    map: hairpin
+    label: vs_baseline_hairpin

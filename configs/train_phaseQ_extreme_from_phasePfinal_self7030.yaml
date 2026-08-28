@@ -1,0 +1,224 @@
+# Phase Q (extreme): continue from Phase O final, remove broken-yellow penalties, and push versus speed/win rewards.
+#
+# Run:
+#   python train.py --config configs/train_phaseQ_extreme_from_phasePfinal_self7030.yaml --run-name phaseQ_extreme_from_phaseOfinal_self7030
+
+total_timesteps: 1000000
+num_train_envs: 6
+num_eval_envs: 6
+num_agents: 2
+map: null
+train_maps:
+  - circuit
+  - hairpin
+  - oval
+  - serpentine
+
+opponent_policy: null
+opponent_agent_dir: agents/agent_000000000_phaseO_resume_from_phaseNfinal_baseline_full_final
+opponent_mix: null
+eval_opponent_mix: null
+
+save_dir: checkpoints
+log_dir: logs
+run_name: phaseQ_extreme_from_phaseOfinal_self7030
+resume_from: checkpoints/phaseO_resume_from_phaseNfinal_baseline_full/racing_ppo_final.zip
+resume_mode: full
+save_freq: 99999999999
+eval_freq: 99999999999
+raw_eval_freq: 0
+raw_eval_num_episodes: 20
+raw_eval_baseline_agent_dir: agents/baseline_agent
+raw_eval_challenger_agent_dirs:
+  - agents/baseline_agent
+  - agents/agent_000000000_phaseO_resume_from_phaseNfinal_baseline_full_final
+seed: 67
+
+# PPO (full-state continuation after opponent distribution switch).
+lr: linear_3e-5_0.7
+n_steps: 4096
+batch_size: 2048
+n_epochs: 6
+clip_range: 0.2
+ent_coef: 0.008
+gamma: 0.995
+gae_lambda: 0.95
+vf_coef: 0.5
+max_grad_norm: 0.6
+
+# Versus objective (more aggressive for baseline-target speed race).
+enable_win_race_bonus: true
+win_race_bonus: 180
+enable_lead_gap_bonus: true
+lead_gap_progress_bonus_scale: 9.0
+hold_lead_bonus_scale: 0.0
+hold_lead_ref_gap: 0.08
+fall_behind_event_penalty: 18
+relative_gap_margin_reward_scale: 0.18
+relative_gap_margin_ref_gap: 0.05
+relative_gap_delta_reward_scale: 220
+relative_gap_delta_loss_scale: 5.0
+relative_gap_catchup_delta_bonus_scale: 90.0
+relative_gap_delta_reward_clip: 1.6
+stuck_behind_penalty: 14.0
+stuck_behind_steps: 5
+stuck_behind_distance_threshold_m: 11.0
+stuck_behind_angle_max_deg: 12.0
+stuck_behind_cooldown_steps: 8
+
+# Keep duplicated positive terms off.
+progress_rate_bonus_scale: 0.0
+early_accel_horizon: 0
+early_accel_speed_scale: 0.0
+early_accel_speed_norm: 75.0
+straight_speed_bonus_scale: 0.0
+straight_speed_bonus_threshold_kmh: 50.0
+straight_speed_steer_threshold: 0.30
+straight_speed_bonus_full_kmh: 80.0
+straight_speed_bonus_power: 1.0
+straight_speed_front_wall_angle_max_deg: 25.0
+straight_speed_wall_clear_distance_m: 4.5
+straight_speed_side_clear_distance_m: 1.4
+global_speed_bonus_scale: 0.0
+global_speed_bonus_norm: 75.0
+finish_pace_bonus_scale: 0.0
+finish_pace_target_steps: 1200
+recenter_bonus_scale: 0.0
+recenter_delta_norm_m: 0.3
+recenter_turn_history_steps: 8
+recenter_turn_history_threshold: 0.55
+recenter_current_turn_max: 0.30
+recenter_speed_threshold_kmh: 35.0
+recenter_side_clear_max_m: 2.5
+recovery_straight_bonus_scale: 0.0
+recovery_straight_min_kmh: 35.0
+recovery_straight_max_kmh: 50.0
+recovery_straight_accel_norm_kmh: 4.0
+recovery_straight_turn_history_steps: 12
+recovery_straight_turn_history_threshold: 0.50
+recovery_straight_current_turn_max: 0.45
+
+# Legacy soft penalties off.
+side_clear_penalty_scale: 0.0
+side_clear_speed_threshold_kmh: 40.0
+side_clear_warn_center_m: 1.4
+side_clear_hard_center_m: 1.2
+side_clear_angle_min_deg: 80.0
+side_clear_angle_max_deg: 100.0
+high_turn_throttle_penalty_scale: 0.0
+high_turn_throttle_steer_threshold: 0.60
+high_turn_throttle_cmd_threshold: 0.65
+high_turn_throttle_speed_threshold_kmh: 50.0
+turn_target_speed_penalty_scale: 0.0
+turn_target_speed_steer_threshold: 0.70
+turn_target_speed_base_kmh: 50.0
+turn_target_speed_min_kmh: 28.0
+turn_target_speed_excess_norm_kmh: 20.0
+near_wall_penalty_scale: 0.0
+near_wall_turn_steer_threshold: 0.35
+near_wall_speed_threshold_kmh: 35.0
+near_wall_distance_threshold_m: 2.0
+near_wall_angle_min_deg: 0.0
+near_wall_angle_max_deg: 25.0
+near_wall_cooldown_steps: 8
+front_wall_penalty_scale: 0.0
+front_wall_distance_threshold_m: 12.0
+front_wall_speed_threshold_kmh: 55.0
+front_wall_speed_norm_kmh: 25.0
+front_wall_angle_max_deg: 30.0
+front_wall_steer_gate_max: 1.0
+
+# Speed/risk shaping (aggressive speed push).
+speed_shaping_scale: 10.8
+speed_shaping_turn_max: 0.34
+speed_shaping_min_kmh: 32.0
+speed_shaping_full_kmh: 130.0
+speed_shaping_power: 1.20
+speed_shaping_throttle_min: 0.05
+speed_shaping_front_clear_distance_m: 12.0
+speed_shaping_side_clear_distance_m: 0.85
+speed_shaping_front_wall_clear_distance_m: 4.8
+
+risk_front_penalty_scale: 0.75
+risk_front_speed_threshold_kmh: 50.0
+risk_front_speed_norm_kmh: 35.0
+risk_front_distance_far_m: 2.8
+risk_front_distance_near_m: 1.8
+risk_front_angle_max_deg: 25.0
+risk_front_turn_min: 0.0
+risk_front_steer_gate_max: 1.0
+
+risk_side_penalty_scale: 0.65
+risk_side_speed_threshold_kmh: 35.0
+risk_side_speed_norm_kmh: 30.0
+risk_side_distance_far_m: 1.6
+risk_side_distance_near_m: 1.1
+
+# Keep straight brake/coast/decel penalties unchanged.
+straight_brake_penalty_scale: 9.0
+straight_brake_turn_max: 0.22
+straight_brake_speed_threshold_kmh: 48.0
+straight_brake_cmd_threshold: -0.65
+straight_brake_front_clear_distance_m: 18.0
+straight_brake_side_clear_distance_m: 1.2
+
+straight_coast_penalty_scale: 4.8
+straight_coast_turn_max: 0.20
+straight_coast_throttle_abs_max: 0.18
+straight_coast_speed_min_kmh: 35.0
+straight_coast_speed_max_kmh: 88.0
+straight_coast_front_clear_distance_m: 18.0
+straight_coast_side_clear_distance_m: 1.2
+
+straight_decel_penalty_scale: 6.2
+straight_decel_turn_max: 0.22
+straight_decel_throttle_abs_max: 0.35
+straight_decel_speed_min_kmh: 35.0
+straight_decel_speed_max_kmh: 92.0
+straight_decel_front_clear_distance_m: 18.0
+straight_decel_side_clear_distance_m: 1.2
+straight_decel_min_accel_kmh_per_step: 0.08
+straight_decel_accel_norm_kmh_per_step: 0.45
+
+# Combat relax (strong).
+combat_opponent_distance_threshold_m: 8.5
+combat_front_distance_threshold_m: 15.0
+combat_front_angle_max_deg: 30.0
+combat_cooldown_steps: 10
+combat_soft_penalty_scale: 0.15
+combat_straight_brake_penalty_scale: 0.85
+combat_event_penalty_scale: 0.25
+combat_hold_penalty_scale: 0.20
+combat_positive_scale: 1.00
+
+# Hard events: further loosen yellow/sidewalk, keep out_of_road hard.
+crash_sidewalk_event_penalty: 4.0
+broken_yellow_edge_penalty: 0.0
+crash_sidewalk_hold_steps: 3
+crash_sidewalk_hold_penalty: 0.08
+out_of_road_hold_steps: 10
+out_of_road_hold_penalty: 1.8
+broken_yellow_hold_steps: 1
+broken_yellow_hold_penalty: 0.0
+
+enable_wrapper_early_terminate: false
+early_terminate_stall_steps: 50
+early_terminate_reverse_steps: 15
+early_terminate_penalty: 3.0
+
+device: auto
+policy_arch: layernorm_mlp
+
+policy_kwargs:
+  activation_fn: Tanh
+  ortho_init: true
+  features_extractor_class: ConvBranchExtractor
+  features_extractor_kwargs: null
+  share_features_extractor: true
+  normalize_images: false
+  optimizer_class: Adam
+  optimizer_kwargs: null
+  layer_norm_eps: 1.0e-5
+  net_arch:
+    pi: [256, 256, 192]
+    vf: [192, 192]

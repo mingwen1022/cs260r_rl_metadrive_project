@@ -1,0 +1,61 @@
+config: configs/train/default.yaml
+total_timesteps: 2000000
+num_train_envs: 10
+num_eval_envs: 2
+num_agents: 2
+opponent_policy: aggressive
+save_dir: checkpoints/20260308_183601
+log_dir: logs/20260308_183601
+run_name: '20260308_183601'
+save_freq: 999999999
+eval_freq: 100000
+seed: 42
+lr: 0.0003
+n_steps: 768
+batch_size: 256
+n_epochs: 20
+clip_range: 0.2
+ent_coef: 0.01
+gamma: 0.99
+gae_lambda: 0.95
+vf_coef: 0.5
+max_grad_norm: 0.5
+device: mps
+policy_kwargs:
+  activation_fn: ReLU
+  ortho_init: true
+  features_extractor_class: FlattenExtractor
+  features_extractor_kwargs: null
+  share_features_extractor: true
+  normalize_images: true
+  optimizer_class: Adam
+  optimizer_kwargs: null
+  net_arch:
+    pi:
+    - 384
+    - 384
+    - 384
+    vf:
+    - 384
+    - 384
+    - 384
+save_dir_base: checkpoints
+log_dir_base: logs
+resolved_device: mps
+resolved_policy_kwargs:
+  net_arch:
+    pi:
+    - 384
+    - 384
+    - 384
+    vf:
+    - 384
+    - 384
+    - 384
+  activation_fn: ReLU
+  ortho_init: true
+  features_extractor_class: FlattenExtractor
+  share_features_extractor: true
+  normalize_images: true
+  optimizer_class: Adam
+saved_at: '2026-03-08T18:36:01'

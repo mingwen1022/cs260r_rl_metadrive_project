@@ -1,0 +1,68 @@
+Evaluating agents/agent_000000000_20260311_125047 vs still on 'hairpin':
+[38;20m[INFO] Environment: MultiAgentRacingEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 3000[0m
+[33;20m[WARNING] When reaching max steps, both 'terminate' and 'truncate will be True.Generally, only the `truncate` should be `True`. (base_env.py:395)[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: CocoaGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 0, Num Scenarios : 1[0m
+  Ep 0: reward=1148.75, route=99.31%, speed=56.3 km/h, arrive=True
+  Ep 1: reward=1142.53, route=99.49%, speed=56.7 km/h, arrive=True
+  Ep 2: reward=1141.52, route=99.36%, speed=57.8 km/h, arrive=True
+  Ep 3: reward=1136.21, route=99.35%, speed=54.1 km/h, arrive=True
+  Ep 4: reward=1140.52, route=99.47%, speed=59.4 km/h, arrive=True
+  Ep 5: reward=1137.54, route=99.40%, speed=56.3 km/h, arrive=True
+  Ep 6: reward=1141.28, route=99.36%, speed=54.1 km/h, arrive=True
+  Ep 7: reward=1135.05, route=99.50%, speed=57.5 km/h, arrive=True
+  Ep 8: reward=1143.12, route=99.51%, speed=58.7 km/h, arrive=True
+  Ep 9: reward=1144.03, route=99.35%, speed=57.4 km/h, arrive=True
+  Ep 10: reward=1134.12, route=99.51%, speed=54.2 km/h, arrive=True
+  Ep 11: reward=1140.48, route=99.45%, speed=56.1 km/h, arrive=True
+  Ep 12: reward=1136.13, route=99.51%, speed=55.5 km/h, arrive=True
+  Ep 13: reward=1135.68, route=99.48%, speed=53.7 km/h, arrive=True
+  Ep 14: reward=1142.36, route=99.50%, speed=57.6 km/h, arrive=True
+  Ep 15: reward=1142.92, route=99.52%, speed=55.5 km/h, arrive=True
+  Ep 16: reward=1136.31, route=99.51%, speed=57.1 km/h, arrive=True
+  Ep 17: reward=1143.52, route=99.43%, speed=57.0 km/h, arrive=True
+  Ep 18: reward=1148.59, route=99.43%, speed=59.5 km/h, arrive=True
+  Ep 19: reward=1135.16, route=99.52%, speed=53.9 km/h, arrive=True
+  Ep 20: reward=1152.99, route=99.46%, speed=58.3 km/h, arrive=True
+  Ep 21: reward=1145.74, route=99.40%, speed=59.2 km/h, arrive=True
+  Ep 22: reward=1151.36, route=99.50%, speed=57.5 km/h, arrive=True
+  Ep 23: reward=1148.08, route=99.52%, speed=58.0 km/h, arrive=True
+  Ep 24: reward=1147.02, route=99.39%, speed=56.6 km/h, arrive=True
+  Ep 25: reward=1136.54, route=99.41%, speed=55.9 km/h, arrive=True
+  Ep 26: reward=1137.62, route=99.44%, speed=56.5 km/h, arrive=True
+  Ep 27: reward=1143.96, route=99.36%, speed=56.7 km/h, arrive=True
+  Ep 28: reward=1142.47, route=99.38%, speed=55.2 km/h, arrive=True
+  Ep 29: reward=1132.44, route=99.39%, speed=55.5 km/h, arrive=True
+  Ep 30: reward=1142.38, route=99.48%, speed=57.1 km/h, arrive=True
+  Ep 31: reward=1149.57, route=99.41%, speed=57.5 km/h, arrive=True
+  Ep 32: reward=1146.62, route=99.38%, speed=56.5 km/h, arrive=True
+  Ep 33: reward=1143.13, route=99.51%, speed=58.1 km/h, arrive=True
+  Ep 34: reward=1152.01, route=99.42%, speed=57.7 km/h, arrive=True
+  Ep 35: reward=1142.29, route=99.43%, speed=53.8 km/h, arrive=True
+  Ep 36: reward=1146.95, route=99.34%, speed=56.9 km/h, arrive=True
+  Ep 37: reward=1140.97, route=99.51%, speed=58.1 km/h, arrive=True
+  Ep 38: reward=1149.63, route=99.50%, speed=57.3 km/h, arrive=True
+  Ep 39: reward=1139.44, route=99.46%, speed=55.5 km/h, arrive=True
+  Ep 40: reward=1117.70, route=99.53%, speed=54.3 km/h, arrive=True
+  Ep 41: reward=1132.45, route=99.33%, speed=55.7 km/h, arrive=True
+  Ep 42: reward=1146.13, route=99.38%, speed=51.2 km/h, arrive=True
+  Ep 43: reward=1142.99, route=99.48%, speed=55.0 km/h, arrive=True
+  Ep 44: reward=1148.58, route=99.52%, speed=53.0 km/h, arrive=True
+  Ep 45: reward=1146.64, route=99.41%, speed=53.0 km/h, arrive=True
+  Ep 46: reward=1149.87, route=99.43%, speed=56.5 km/h, arrive=True
+  Ep 47: reward=1136.40, route=99.41%, speed=57.1 km/h, arrive=True
+  Ep 48: reward=1141.64, route=99.40%, speed=57.5 km/h, arrive=True
+  Ep 49: reward=1147.13, route=99.39%, speed=55.3 km/h, arrive=True
+
+--- Results (50 episodes) ---
+  avg_reward:           1142.13
+  avg_route_completion: 99.44%
+  avg_speed:            56.3 km/h
+  arrive_count:         50/50
+  win_count:            50
+  lose_count:           0

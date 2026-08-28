@@ -1,0 +1,127 @@
+# Train config for PPO on MetaDrive racing.
+# Notes:
+# - "对应 PPO 公式" 是指这个参数主要影响 PPO 哪一部分；有些只是训练/环境调度，不直接出现在公式里。
+# - PPO 常见目标可写成:
+#   L = E[min(r_t(theta) * A_t, clip(r_t(theta), 1-eps, 1+eps) * A_t)]
+#       - c1 * value_loss + c2 * entropy_bonus
+
+# ===== Training schedule / environment =====
+# 总环境交互步数；决定训练跑多久。对应 PPO 外层总采样预算，不是单次公式项。
+total_timesteps: 300000
+
+# 并行训练环境数；一次 rollout 的总样本量约为 num_train_envs * n_steps。
+# 对应采样批大小，不直接是 PPO loss 公式项。
+num_train_envs: 15
+
+# 并行评估环境数；只影响 EvalCallback 的评估速度，不进入 PPO 公式。
+num_eval_envs: 2
+
+# 每场比赛的总车辆数（包含 ego 和对手）；影响环境难度，不直接进入 PPO 公式。
+num_agents: 2
+
+# 训练时对手策略；影响采样分布 p(s, a)，不直接进入 PPO 公式。
+opponent_policy: aggressive
+
+# 输出目录基路径；如果 run_name 不为 null，会自动变成 save_dir/run_name 和 log_dir/run_name。
+# 不进入 PPO 公式。
+save_dir: checkpoints
+log_dir: logs
+
+# 运行子目录名。
+# auto: 自动用时间戳，避免覆盖上一次训练
+# null: 不追加子目录，直接写到 save_dir / log_dir
+run_name: auto
+
+# 从已有 SB3 checkpoint 继续训练；null 表示从头开始。
+# 支持传 best_model.zip、中间 checkpoint，或不带 .zip 的 final 路径。
+# resume 时 total_timesteps 表示“追加训练多少步”，适合 still -> aggressive 微调。
+resume_from: checkpoints/20260309_004406/best/best_model.zip
+
+# 周期性保存 / 评估频率；训练调度参数，不进入 PPO 公式。
+save_freq: 999999999
+eval_freq: 100000
+
+# 随机种子；影响复现，不进入 PPO 公式。
+seed: 42
+
+# ===== PPO optimization =====
+# 学习率 alpha；用于 optimizer 更新 theta / phi。
+lr: 0.0001
+
+# 每个环境每轮 rollout 采样步数。
+# rollout buffer 总大小约为 n_steps * num_train_envs。
+n_steps: 512
+
+# PPO 更新时的 mini-batch 大小；影响每次梯度估计。
+batch_size: 256
+
+# 每轮 rollout 数据重复训练多少遍；对应 PPO update 阶段的 epoch 数。
+n_epochs: 10
+
+# PPO clipping 系数 epsilon；对应 clip(r_t(theta), 1-eps, 1+eps) 里的 eps。
+clip_range: 0.2
+
+# 熵奖励系数 c2；对应损失里的 entropy_bonus 权重，用于鼓励探索。
+ent_coef: 0.003
+
+# 折扣因子 gamma；对应 return / GAE 里的 gamma。
+gamma: 0.995
+
+# GAE 的 lambda；对应 advantage A_t 的 GAE(lambda) 估计。
+gae_lambda: 0.97
+
+# value loss 系数 c1；对应 PPO 总损失里 value_loss 的权重。
+vf_coef: 0.75
+
+# 梯度裁剪阈值；对应 optimizer.step() 前的 ||g||_2 clipping。
+max_grad_norm: 0.5
+
+# 训练设备；不进入 PPO 公式。
+device: mps
+
+# ===== Policy network (passed to SB3 policy_kwargs) =====
+# 整块可设为 null，表示使用 train.py 里的默认 policy_kwargs。
+policy_kwargs:
+  # 激活函数 phi(.)；影响 pi_theta / V_phi 的网络表达，但不直接是 PPO 公式项。
+  activation_fn: ReLU
+
+  # 是否用 orthogonal init；初始化策略，不直接进入 PPO 公式。
+  ortho_init: true
+
+  # 特征提取器类；当前向量输入常用 FlattenExtractor。
+  # 不直接进入 PPO 公式，但决定 observation -> feature 的映射。
+  features_extractor_class: FlattenExtractor
+
+  # 传给特征提取器的额外参数；null 表示默认值。
+  features_extractor_kwargs: null
+
+  # policy/value 是否共享特征提取器。
+  # 影响 pi_theta 和 V_phi 是否共享前部参数，但不直接是 PPO 损失项。
+  share_features_extractor: true
+
+  # 图像输入时是否归一化；当前向量观测下基本无影响。
+  normalize_images: true
+
+  # 优化器；用于最小化 PPO 总损失 L。
+  # 支持: Adam, AdamW, RMSprop, SGD
+  optimizer_class: AdamW
+
+  # 传给优化器的额外参数；null 表示默认值。
+  # 例子: {weight_decay: 0.0001, eps: 0.00001}
+  optimizer_kwargs: null
+
+  # 网络结构。
+  # pi 对应策略网络 pi_theta
+  # vf 对应价值网络 V_phi
+  net_arch:
+    pi: [256, 256]
+    vf: [256, 256]
+
+
+# python train.py --config configs/train/default.yaml
+# python train.py --config configs/train/default.yaml --opponent-policy still --total-timesteps 200000
+# python train.py --config configs/train/default.yaml --resume-from checkpoints/<still_run>/best/best_model.zip --opponent-policy aggressive --total-timesteps 500000
+# python train.py --config configs/train/default.yaml --device cpu --total-timesteps 100000
+# python train.py --config configs/train/default.yaml --total-timesteps 5000 --num-train-envs 1 --num-eval-envs 1
+# python eval_local.py --agent-dirs agents/agent_000000000 agents/example_agent --mode versus --num-episodes 5
+# python eval_local.py --agent-dirs agents/agent_000000000 agents/example_agent --mode versus --num-episodes 5 --render

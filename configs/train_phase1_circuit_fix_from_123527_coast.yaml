@@ -1,0 +1,188 @@
+# Phase 1.5 (circuit coast-fix) from latest clean best 123527.
+# Goal: remove post-corner straight full-brake + low-throttle coasting.
+#
+# Use with:
+#   python train.py --config configs/train_phase1_circuit_fix_from_123527_coast.yaml
+
+# ===== Training schedule / environment =====
+total_timesteps: 1500000
+num_train_envs: 6
+num_eval_envs: 6
+num_agents: 2
+map: null
+train_maps: circuit
+opponent_policy: still
+opponent_agent_dir: null
+opponent_mix: null
+eval_opponent_mix: null
+save_dir: checkpoints
+log_dir: logs
+run_name: auto
+resume_from: checkpoints/20260318_123527/best/best_model.zip
+resume_mode: policy_only
+save_freq: 500000
+eval_freq: 50000
+raw_eval_freq: 0
+raw_eval_num_episodes: 0
+raw_eval_baseline_agent_dir: agents/baseline_agent
+raw_eval_challenger_agent_dirs:
+  - agents/agent_000000000_20260318_123527
+  - agents/agent_000000000_20260318_123527_final
+seed: 0
+
+# ===== PPO optimization =====
+lr: linear_2e-5_0.1
+n_steps: 8192
+batch_size: 2048
+n_epochs: 6
+clip_range: 0.2
+ent_coef: 0.01
+gamma: 0.995
+gae_lambda: 0.95
+vf_coef: 0.5
+max_grad_norm: 0.6
+
+# ===== Reward shaping =====
+enable_win_race_bonus: false
+win_race_bonus: 0.0
+enable_lead_gap_bonus: false
+lead_gap_progress_bonus_scale: 0.0
+hold_lead_bonus_scale: 0.0
+hold_lead_ref_gap: 0.02
+fall_behind_event_penalty: 0.0
+
+# Bring back progress-rate pressure to reduce low-throttle coasting.
+progress_rate_bonus_scale: 40.0
+
+# Extend early acceleration shaping beyond the first corner.
+early_accel_horizon: 260
+early_accel_speed_scale: 0.12
+early_accel_speed_norm: 80.0
+
+# Main straight acceleration incentives (stronger, lower threshold).
+straight_speed_bonus_scale: 10
+straight_speed_bonus_threshold_kmh: 48.0
+straight_speed_steer_threshold: 0.30
+straight_speed_bonus_full_kmh: 90.0
+straight_speed_bonus_power: 1.0
+straight_speed_front_wall_angle_max_deg: 25.0
+straight_speed_wall_clear_distance_m: 4.5
+straight_speed_side_clear_distance_m: 0.9
+global_speed_bonus_scale: 0.12
+global_speed_bonus_norm: 75.0
+finish_pace_bonus_scale: 12.0
+finish_pace_target_steps: 1200
+
+# Post-corner recovery support (longer history + stronger accel term).
+recenter_bonus_scale: 0.6
+recenter_delta_norm_m: 0.10
+recenter_turn_history_steps: 20
+recenter_turn_history_threshold: 0.45
+recenter_current_turn_max: 0.35
+recenter_speed_threshold_kmh: 28.0
+recenter_side_clear_max_m: 4.0
+
+recovery_straight_bonus_scale: 1.4
+recovery_straight_min_kmh: 28.0
+recovery_straight_max_kmh: 70.0
+recovery_straight_accel_norm_kmh: 1.8
+recovery_straight_turn_history_steps: 64
+recovery_straight_turn_history_threshold: 0.35
+recovery_straight_current_turn_max: 0.20
+
+# Safety penalties.
+side_clear_penalty_scale: 0.0
+side_clear_speed_threshold_kmh: 45.0
+side_clear_warn_center_m: 1.2
+side_clear_hard_center_m: 1.1
+side_clear_angle_min_deg: 80.0
+side_clear_angle_max_deg: 100.0
+
+stuck_behind_penalty: 0.0
+stuck_behind_steps: 12
+stuck_behind_distance_threshold_m: 10.0
+stuck_behind_angle_max_deg: 12.0
+stuck_behind_cooldown_steps: 8
+
+crash_sidewalk_event_penalty: 25.0
+broken_yellow_edge_penalty: 30.0
+
+high_turn_throttle_penalty_scale: 1.2
+high_turn_throttle_steer_threshold: 0.55
+high_turn_throttle_cmd_threshold: 0.60
+high_turn_throttle_speed_threshold_kmh: 45.0
+
+# Restore stricter corner-speed control close to the stable 123527 setup.
+turn_target_speed_penalty_scale: 4.5
+turn_target_speed_steer_threshold: 0.45
+turn_target_speed_base_kmh: 50.0
+turn_target_speed_min_kmh: 28.0
+turn_target_speed_excess_norm_kmh: 22.0
+
+near_wall_penalty_scale: 3.5
+near_wall_turn_steer_threshold: 0.30
+near_wall_speed_threshold_kmh: 35.0
+near_wall_distance_threshold_m: 3.5
+near_wall_angle_min_deg: 0.0
+near_wall_angle_max_deg: 55.0
+near_wall_cooldown_steps: 4
+
+front_wall_penalty_scale: 0.0
+front_wall_distance_threshold_m: 12.0
+front_wall_speed_threshold_kmh: 55.0
+front_wall_speed_norm_kmh: 25.0
+front_wall_angle_max_deg: 30.0
+front_wall_steer_gate_max: 1.0
+
+# Explicitly discourage wrong straight actions:
+# - hard brake on clear straight
+# - near-zero throttle coasting on clear straight
+straight_brake_penalty_scale: 2.0
+straight_brake_turn_max: 0.20
+straight_brake_speed_threshold_kmh: 45.0
+straight_brake_cmd_threshold: -0.35
+straight_brake_front_clear_distance_m: 20.0
+straight_brake_side_clear_distance_m: 1.2
+straight_coast_penalty_scale: 1.9
+straight_coast_turn_max: 0.18
+straight_coast_throttle_abs_max: 0.10
+straight_coast_speed_min_kmh: 28.0
+straight_coast_speed_max_kmh: 62.0
+straight_coast_front_clear_distance_m: 20.0
+straight_coast_side_clear_distance_m: 1.2
+
+# Penalize post-corner clear-straight speed drop / no-acceleration with
+# low throttle to break long coasting runs.
+straight_decel_penalty_scale: 2.6
+straight_decel_turn_max: 0.20
+straight_decel_throttle_abs_max: 0.20
+straight_decel_speed_min_kmh: 30.0
+straight_decel_speed_max_kmh: 68.0
+straight_decel_front_clear_distance_m: 20.0
+straight_decel_side_clear_distance_m: 1.2
+straight_decel_min_accel_kmh_per_step: 0.05
+straight_decel_accel_norm_kmh_per_step: 0.35
+
+enable_wrapper_early_terminate: false
+early_terminate_stall_steps: 40
+early_terminate_reverse_steps: 15
+early_terminate_penalty: 3.0
+
+# ===== Runtime / architecture =====
+device: auto
+policy_arch: layernorm_mlp
+
+# ===== Policy network =====
+policy_kwargs:
+  activation_fn: Tanh
+  ortho_init: true
+  features_extractor_class: ConvBranchExtractor
+  features_extractor_kwargs: null
+  share_features_extractor: true
+  normalize_images: false
+  optimizer_class: Adam
+  optimizer_kwargs: null
+  layer_norm_eps: 1.0e-5
+  net_arch:
+    pi: [256,256,192]
+    vf: [192,192]
