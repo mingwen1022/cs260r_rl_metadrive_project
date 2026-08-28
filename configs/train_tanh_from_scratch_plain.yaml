@@ -1,0 +1,100 @@
+# Tanh main training config without LayerNorm in the policy/value trunk.
+
+# ===== Training schedule / environment =====
+total_timesteps: 2000000
+num_train_envs: 8
+num_eval_envs: 6
+num_agents: 2
+map: null
+train_maps: circuit
+opponent_policy: still
+opponent_agent_dir: null #agents/baseline_agent
+opponent_mix: null
+eval_opponent_mix: null
+save_dir: checkpoints
+log_dir: logs
+run_name: auto
+resume_from: null
+resume_mode: full
+save_freq: 500000
+eval_freq: 100000
+raw_eval_freq: 0
+raw_eval_num_episodes: 20
+raw_eval_baseline_agent_dir: agents/baseline_agent
+raw_eval_challenger_agent_dirs:
+  - agents/agent_000000000_20260312_192944_final
+  - agents/agent_000000000_20260313_002642_final
+  - agents/agent_000000000_20260312_230839_final
+seed: 0
+
+# ===== PPO optimization =====
+lr: linear_1e-4_0.5
+n_steps: 4096
+batch_size: 1024
+n_epochs: 6
+clip_range: 0.2
+ent_coef: 0.01
+gamma: 0.995
+gae_lambda: 0.95
+vf_coef: 0.5
+max_grad_norm: 0.6
+
+# ===== Reward shaping =====
+enable_win_race_bonus: true
+win_race_bonus: 12.0
+enable_lead_gap_bonus: true
+lead_gap_progress_bonus_scale: 2.0
+hold_lead_bonus_scale: 0.04
+hold_lead_ref_gap: 0.02
+progress_rate_bonus_scale: 0.0
+early_accel_horizon: 80
+early_accel_speed_scale: 0.04
+early_accel_speed_norm: 75.0
+straight_speed_bonus_scale: 0.0
+straight_speed_bonus_threshold_kmh: 55.0
+straight_speed_steer_threshold: 0.20
+global_speed_bonus_scale: 0.10
+global_speed_bonus_norm: 75.0
+crash_sidewalk_event_penalty: 25.0
+broken_yellow_edge_penalty: 25.0
+high_turn_throttle_penalty_scale: 0
+high_turn_throttle_steer_threshold: 0.60
+high_turn_throttle_cmd_threshold: 0.65
+high_turn_throttle_speed_threshold_kmh: 50.0
+turn_target_speed_penalty_scale: 0
+turn_target_speed_steer_threshold: 0.70
+turn_target_speed_base_kmh: 50.0
+turn_target_speed_min_kmh: 28.0
+turn_target_speed_excess_norm_kmh: 20.0
+near_wall_penalty_scale: 8.0
+near_wall_turn_steer_threshold: 0.35
+near_wall_speed_threshold_kmh: 35.0
+near_wall_distance_threshold_m: 2.5
+near_wall_angle_min_deg: 0.0
+near_wall_angle_max_deg: 35.0
+enable_wrapper_early_terminate: true
+early_terminate_stall_steps: 20
+early_terminate_reverse_steps: 15
+early_terminate_penalty: 5.0
+
+# ===== Runtime / architecture =====
+device: auto
+policy_arch: plain_mlp
+
+# ===== Policy network =====
+policy_kwargs:
+  activation_fn: Tanh
+  ortho_init: true
+  features_extractor_class: ConvBranchExtractor
+  features_extractor_kwargs: null
+  share_features_extractor: true
+  normalize_images: false
+  optimizer_class: Adam
+  optimizer_kwargs: null
+  layer_norm_eps: 1.0e-5
+  net_arch:
+    pi: [256,256,192]
+    vf: [192,192]
+
+# Toggle `policy_arch` between `layernorm_mlp` and `plain_mlp` for trunk ablations.
+# python train.py --config configs/train_tanh_from_scratch_plain.yaml

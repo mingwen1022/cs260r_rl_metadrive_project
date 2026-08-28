@@ -1,0 +1,23 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Training artifacts
+checkpoints/
+checkpoints*/
+logs/
+logs*/
+output/
+
+# Local experiment exports
+agents/*.zip
+agents/agent_000000000_*/
+agents/agent_000000000_phase*/
+!agents/agent_000000000_phaseF_circuit70_025551_from_phaseEbest_lr2e5_final/
+!agents/agent_000000000_phaseF_circuit70_025551_from_phaseEbest_lr2e5_final/**
+
+# Scratch files
+near_wall_check_tmp.py
+noise_check_tmp.py

@@ -1,0 +1,131 @@
+# Tanh main training config.
+#python train.py --config configs/train_tanh_from_scratch.yaml
+# ===== Training schedule / environment =====
+total_timesteps: 1000000
+num_train_envs: 8
+num_eval_envs: 6
+num_agents: 2
+map: null
+train_maps: hairpin
+opponent_policy: still
+opponent_agent_dir: null
+opponent_mix: null
+  # - type: agent
+  #   path: agents/agent_000000000_20260315_191923_final_select
+  #   weight: 0.7
+  # - type: agent
+  #   path: agents/agent_000000000_20260315_025551_basicrunbest_select
+  #   weight: 0.3
+eval_opponent_mix: null
+save_dir: checkpoints
+log_dir: logs
+run_name: auto
+resume_from: checkpoints/20260315_110625/racing_ppo_1499994_steps.zip
+resume_mode: policy_only
+save_freq: 600000
+eval_freq: 32768
+raw_eval_freq: 0
+raw_eval_num_episodes: 20
+raw_eval_baseline_agent_dir: null #agents/baseline_agent
+raw_eval_challenger_agent_dirs: null
+  # - agents/agent_000000000_20260312_192944_final
+  # - agents/agent_000000000_20260313_002642_final
+  # - agents/agent_000000000_20260312_230839_final
+seed: 0
+
+# ===== PPO optimization =====
+lr: linear_1e-5_0.05
+n_steps: 4096
+batch_size: 2048
+n_epochs: 6
+clip_range: 0.2
+ent_coef: 0.002
+gamma: 0.995
+gae_lambda: 0.97
+vf_coef: 0.5
+max_grad_norm: 0.6
+
+# ===== Reward shaping =====
+enable_win_race_bonus: false
+win_race_bonus: 12.0
+
+enable_lead_gap_bonus: false
+lead_gap_progress_bonus_scale: 6.0
+
+hold_lead_bonus_scale: 0.0
+hold_lead_ref_gap: 0.02
+fall_behind_event_penalty: 0.0
+
+progress_rate_bonus_scale: 0.0
+
+early_accel_horizon: 100
+early_accel_speed_scale: 0.8
+early_accel_speed_norm: 70.0
+
+straight_speed_bonus_scale: 1
+straight_speed_bonus_threshold_kmh: 35.0
+straight_speed_steer_threshold: 0.5
+straight_speed_bonus_full_kmh: 90.0
+
+global_speed_bonus_scale: 0
+global_speed_bonus_norm: 70.0
+finish_pace_bonus_scale: 12.0
+finish_pace_target_steps: 900
+side_clear_penalty_scale: 0.5
+side_clear_speed_threshold_kmh: 40.0
+side_clear_warn_center_m: 1.6
+side_clear_hard_center_m: 1.2
+side_clear_angle_min_deg: 80.0
+side_clear_angle_max_deg: 100.0
+stuck_behind_penalty: 0.0
+stuck_behind_steps: 12
+stuck_behind_distance_threshold_m: 10.0
+stuck_behind_angle_max_deg: 12.0
+stuck_behind_cooldown_steps: 8
+
+crash_sidewalk_event_penalty: 25.0
+
+broken_yellow_edge_penalty: 35.0
+
+high_turn_throttle_penalty_scale: 1.2
+high_turn_throttle_steer_threshold: 0.75
+high_turn_throttle_cmd_threshold: 0.55
+high_turn_throttle_speed_threshold_kmh: 45.0
+
+turn_target_speed_penalty_scale: 2.2
+turn_target_speed_steer_threshold: 0.55
+turn_target_speed_base_kmh: 50.0
+turn_target_speed_min_kmh: 30.0
+turn_target_speed_excess_norm_kmh: 20.0
+near_wall_penalty_scale: 8.0
+near_wall_turn_steer_threshold: 0.35
+near_wall_speed_threshold_kmh: 30.0
+near_wall_distance_threshold_m: 4.5
+near_wall_angle_min_deg: 0.0
+near_wall_angle_max_deg: 35.0
+enable_wrapper_early_terminate: true
+early_terminate_stall_steps: 20
+early_terminate_reverse_steps: 15
+early_terminate_penalty: 5.0
+
+# ===== Runtime / architecture =====
+device: auto
+policy_arch: layernorm_mlp
+
+# ===== Policy network =====
+policy_kwargs:
+  activation_fn: Tanh
+  ortho_init: true
+  features_extractor_class: ConvBranchExtractor
+  features_extractor_kwargs: null
+  share_features_extractor: true
+  normalize_images: false
+  optimizer_class: Adam
+  optimizer_kwargs: null
+  layer_norm_eps: 1.0e-5
+  net_arch:
+    pi: [256,256,192]
+    vf: [192,192]
+
+# Toggle `policy_arch` between `layernorm_mlp` and `plain_mlp` for trunk ablations.
+# python train.py --config configs/train_tanh_from_scratch.yaml

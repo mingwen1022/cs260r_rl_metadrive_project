@@ -1,0 +1,209 @@
+# Reward v2 — full scratch retrain.
+#
+# Key changes vs. the original scratch config:
+#
+#  CODE FIX (env.py):
+#    global_speed_bonus now gated by `positive_shaping_blocked`, so it is
+#    suppressed whenever front_wall / turn_target_speed / near_wall fires.
+#    Previously the speed bonus partially cancelled every penalty.
+#
+#  REWARD CHANGES:
+#  1. front_wall_penalty: ENABLED from step 0 (was 0 in old scratch).
+#     Wider detection distance (20 m vs 12 m) and lower speed trigger (40 km/h
+#     vs 55 km/h) so the agent sees the wall well before it needs to brake.
+#     Stronger scale (8.0 vs 5.0) to compensate for the code-fix loss of the
+#     speed-bonus cancellation effect.
+#
+#  2. turn_target_speed_penalty: threshold lowered from steer>0.50 to steer>0.40
+#     so it catches early-turn overspeed before the agent is deep in the corner.
+#
+#  3. near_wall_penalty: redesigned for LATERAL walls.
+#     Old config used angle 0-55 degrees (forward sector — same direction as
+#     front_wall, essentially duplicate and useless at 3 m range).
+#     New config uses angle 75-105 degrees (perpendicular to vehicle = pure side).
+#     near_wall_turn_steer_threshold is loaded by env.py but not used in step();
+#     set to 0.0 to make the dead-param status explicit.
+#
+#  4. crash_sidewalk_event_penalty: 40 (up from 30) — harder floor.
+#
+#  Everything else (PPO hypers, network arch, schedule) is identical to the
+#  original scratch run so we can do a clean apples-to-apples comparison.
+
+# ===== Training schedule / environment =====
+total_timesteps: 2500000
+num_train_envs: 6
+num_eval_envs: 6
+num_agents: 2
+map: null
+train_maps: circuit
+opponent_policy: still
+opponent_agent_dir: null
+opponent_mix: null
+eval_opponent_mix: null
+save_dir: checkpoints
+log_dir: logs
+run_name: auto
+resume_from: checkpoints/20260318_094855/best/best_model.zip
+resume_mode: policy_only
+save_freq: 49152
+eval_freq: 50000
+raw_eval_freq: 0
+raw_eval_num_episodes: 20
+raw_eval_baseline_agent_dir: null
+raw_eval_challenger_agent_dirs: null
+seed: 0
+
+# ===== PPO optimization =====
+lr: linear_1e-4_0.1
+n_steps: 8192
+batch_size: 2048
+n_epochs: 6
+clip_range: 0.2
+ent_coef: 0.015
+gamma: 0.995
+gae_lambda: 0.95
+vf_coef: 0.5
+max_grad_norm: 0.6
+
+# ===== Reward shaping =====
+
+# --- ACTIVE 1: global_speed_bonus ---
+# Dense per-step speed incentive. Now properly blocked when any penalty fires
+# (env.py code fix), so it no longer partially cancels front_wall / near_wall.
+global_speed_bonus_scale: 0.8
+global_speed_bonus_norm: 85.0
+
+# --- ACTIVE 2: finish_pace_bonus ---
+# Sparse bonus on arrival. Rewards finishing within target_steps.
+# At ~1100 steps (current typical): bonus ≈ 1.7. Small but directionally right.
+finish_pace_bonus_scale: 20.0
+finish_pace_target_steps: 1200
+
+# --- ACTIVE 3: early_accel_bonus ---
+# First 80 steps only. Helps agent learn to accelerate from standing start.
+early_accel_horizon: 80
+early_accel_speed_scale: 0.08
+early_accel_speed_norm: 75.0
+
+# --- ACTIVE 4: front_wall_penalty (dilution, no block) ---
+# Does NOT block speed_bonus. Instead coexists with it as a soft dilution signal.
+# At normal circuit speed (65 km/h, wall 5 m, threshold 10 m):
+#   fw = 1.5 * (1-5/10) * (65-50)/20 = 0.56/step
+#   speed_bonus = 0.8 * 65/85 = 0.61/step  → net ≈ +0.05/step (positive)
+# At high speed near wall (70 km/h, wall 4 m):
+#   fw = 1.5 * 0.6 * 1.0 = 0.90/step > speed_bonus 0.66 → net negative
+# On clear straights: fw=0, full speed_bonus → fast driving incentivized.
+# steer_gate_max=1.0 disables the gate entirely (was 0.25, got reward-hacked).
+front_wall_penalty_scale: 2.5
+front_wall_distance_threshold_m: 10.0
+front_wall_speed_threshold_kmh: 50.0
+front_wall_speed_norm_kmh: 20.0
+front_wall_angle_max_deg: 30.0
+front_wall_steer_gate_max: 1.0           # gate disabled
+
+# --- ACTIVE 5: turn_target_speed_penalty ---
+# Fires as soon as steering starts (0.25 threshold) to teach anticipatory braking.
+# steer_threshold lowered 0.40→0.25: fires at corner entry before steer saturates.
+# scale raised 4.0→6.0: at 70 km/h with steer=0.3, penalty=6.0*(70-55)/20=4.5/step
+# and blocks speed_bonus, making high-speed corner entry clearly unprofitable.
+turn_target_speed_penalty_scale: 6.0
+turn_target_speed_steer_threshold: 0.25  # was 0.40 — fire earlier at corner entry
+turn_target_speed_base_kmh: 55.0
+turn_target_speed_min_kmh: 25.0
+turn_target_speed_excess_norm_kmh: 20.0
+
+# --- ACTIVE 6: near_wall_penalty (redesigned for LATERAL walls) ---
+# Old config: angle 0-55 deg = forward sector (duplicate of front_wall, useless
+# at 3 m range). New config: angle 75-105 deg = perpendicular to vehicle heading,
+# so this fires when the car is within 2.5 m of a lateral wall (e.g. cutting too
+# tight on the inside of a corner, or drifting into the outer guardrail).
+# Cooldown prevents rapid-fire on a sustained lateral slide.
+near_wall_penalty_scale: 2.5
+near_wall_angle_min_deg: 75.0   # was 0
+near_wall_angle_max_deg: 105.0  # was 55
+near_wall_distance_threshold_m: 2.5
+near_wall_speed_threshold_kmh: 40.0  # was 25
+near_wall_cooldown_steps: 3          # was 0
+near_wall_turn_steer_threshold: 0.0  # dead param in step() — kept for compat
+
+# --- Hard crash penalties (floor) ---
+crash_sidewalk_event_penalty: 40.0   # was 30
+broken_yellow_edge_penalty: 30.0
+
+# ===== DISABLED items =====
+enable_win_race_bonus: false
+win_race_bonus: 0.0
+enable_lead_gap_bonus: false
+lead_gap_progress_bonus_scale: 0.0
+hold_lead_bonus_scale: 0.0
+hold_lead_ref_gap: 0.02
+fall_behind_event_penalty: 0.0
+
+progress_rate_bonus_scale: 0.0
+
+straight_speed_bonus_scale: 0.0
+straight_speed_bonus_threshold_kmh: 50.0
+straight_speed_steer_threshold: 0.45
+straight_speed_bonus_full_kmh: 85.0
+straight_speed_bonus_power: 1.5
+straight_speed_front_wall_angle_max_deg: 20.0
+straight_speed_wall_clear_distance_m: 4.5
+straight_speed_side_clear_distance_m: 1.1
+
+recenter_bonus_scale: 0.0
+recenter_delta_norm_m: 0.10
+recenter_turn_history_steps: 16
+recenter_turn_history_threshold: 0.50
+recenter_current_turn_max: 0.50
+recenter_speed_threshold_kmh: 25.0
+recenter_side_clear_max_m: 4.0
+
+recovery_straight_bonus_scale: 0.0
+recovery_straight_min_kmh: 35.0
+recovery_straight_max_kmh: 50.0
+recovery_straight_accel_norm_kmh: 4.0
+recovery_straight_turn_history_steps: 12
+recovery_straight_turn_history_threshold: 0.50
+recovery_straight_current_turn_max: 0.45
+
+side_clear_penalty_scale: 0.0
+side_clear_speed_threshold_kmh: 45.0
+side_clear_warn_center_m: 1.2
+side_clear_hard_center_m: 1.1
+side_clear_angle_min_deg: 80.0
+side_clear_angle_max_deg: 100.0
+
+high_turn_throttle_penalty_scale: 0.0
+high_turn_throttle_steer_threshold: 0.50
+high_turn_throttle_cmd_threshold: 0.55
+high_turn_throttle_speed_threshold_kmh: 40.0
+
+stuck_behind_penalty: 0.0
+stuck_behind_steps: 12
+stuck_behind_distance_threshold_m: 10.0
+stuck_behind_angle_max_deg: 12.0
+stuck_behind_cooldown_steps: 8
+
+enable_wrapper_early_terminate: false
+early_terminate_stall_steps: 40
+early_terminate_reverse_steps: 15
+early_terminate_penalty: 3.0
+
+# ===== Runtime / architecture =====
+device: auto
+policy_arch: layernorm_mlp
+
+# ===== Policy network (unchanged from previous scratch run) =====
+policy_kwargs:
+  activation_fn: Tanh
+  ortho_init: true
+  features_extractor_class: ConvBranchExtractor
+  features_extractor_kwargs: null
+  share_features_extractor: true
+  normalize_images: false
+  optimizer_class: Adam
+  optimizer_kwargs: null
+  layer_norm_eps: 1.0e-5
+  net_arch:
+    pi: [256,256,192]
+    vf: [192,192]
